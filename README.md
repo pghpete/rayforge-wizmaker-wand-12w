@@ -2,6 +2,9 @@
 
 Complete [Rayforge](https://github.com/barebaric/rayforge) machine profile, continuous-laser GRBL dialect, custom material library, and **70 ready-to-use material recipes** tuned specifically for the **Wizmaker Wand 12W** diode laser engraver.
 
+> [!WARNING]
+> **USE AT YOUR OWN RISK:** This is an unofficial, community-maintained project and is not affiliated with, endorsed by, or supported by Wizmaker or Rayforge. All machine settings, G-code dialects, and material recipes are provided **"AS IS"** without warranty of any kind. Laser engraving and cutting carry serious risks of **fire, toxic fumes, permanent eye injury, and equipment damage**—especially on a laser without air assist. Always verify material safety, wear certified `455 nm` laser safety goggles, run small test cuts on scrap material first, use adequate exhaust ventilation, and **never leave a running laser unattended**. You assume full responsibility for verifying and safely operating your machine.
+
 ---
 
 ## Hardware Profile
