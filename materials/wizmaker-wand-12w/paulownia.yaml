@@ -1,0 +1,14 @@
+uid: paulownia
+name: Paulownia Wood
+description: Very lightweight, low-density softwood that cuts deeply with diode lasers.
+category: Wood
+appearance:
+  pattern: solid
+  color: '#dfcca8'
+  texture_size_mm: 300.0
+  roughness: 0.85
+  metallic: 0.0
+  absorption:
+    blue: 0.85
+    ir: 0.35
+    co2: 0.9

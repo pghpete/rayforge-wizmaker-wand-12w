@@ -1,0 +1,14 @@
+uid: peacetree_leaves
+name: Peacetree Leaves
+description: Dried botanical leaves (e.g. peacetree / bodhi leaves) for delicate engraving.
+category: Organic
+appearance:
+  pattern: solid
+  color: '#6b8e4e'
+  texture_size_mm: 300.0
+  roughness: 0.8
+  metallic: 0.0
+  absorption:
+    blue: 0.85
+    ir: 0.4
+    co2: 0.9

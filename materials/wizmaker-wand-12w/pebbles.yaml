@@ -1,0 +1,14 @@
+uid: pebbles
+name: Pebbles
+description: Smooth river stones and pebbles for high-contrast laser marking.
+category: Stone
+appearance:
+  pattern: solid
+  color: '#7a7d7e'
+  texture_size_mm: 300.0
+  roughness: 0.65
+  metallic: 0.0
+  absorption:
+    blue: 0.65
+    ir: 0.5
+    co2: 0.85

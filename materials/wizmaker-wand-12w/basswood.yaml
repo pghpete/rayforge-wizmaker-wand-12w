@@ -1,0 +1,15 @@
+uid: basswood
+name: Basswood
+description: Fine-grained, soft light-colored wood widely used for laser engraving
+  and cutting.
+category: Wood
+appearance:
+  pattern: solid
+  color: '#e8d5b5'
+  texture_size_mm: 300.0
+  roughness: 0.85
+  metallic: 0.0
+  absorption:
+    blue: 0.85
+    ir: 0.35
+    co2: 0.9

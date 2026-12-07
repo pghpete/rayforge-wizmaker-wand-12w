@@ -1,0 +1,161 @@
+machine:
+  name: Wizmaker Wand 12W
+  driver: GrblSerialDriver
+  driver_args:
+    port: /dev/ttyUSB0
+    baudrate: '460800'
+    poll_status_while_running: false
+    deadlock_detection: false
+    rx_buffer_size_override: 0
+  driver_config:
+    rx_buffer_size: 4096
+    firmware_version: AAS11B0081-CO_V1.01
+    arc_tolerance: 0.002
+  auto_connect: true
+  clear_alarm_on_connect: false
+  placeholder: false
+  home_on_start: true
+  park_position_after_homing: null
+  single_axis_homing_enabled: true
+  z_homing_mode: null
+  dialect_uid: wizmaker-wand-12w-dialect
+  active_wcs: G54
+  coordinate_systems:
+  - name: G54
+    offset:
+    - 0.0
+    - 300.0
+    - 0.0
+  - name: G55
+    offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  - name: G56
+    offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  - name: G57
+    offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  - name: G58
+    offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  - name: G59
+    offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  supports_arcs: true
+  supports_curves: false
+  arc_tolerance: 0.03
+  axes:
+    configs:
+    - letter: X
+      axis_type: linear
+      extents:
+      - 0
+      - 300.0
+      direction: normal
+      resolution: 0.01
+    - letter: Y
+      axis_type: linear
+      extents:
+      - 0
+      - 300.0
+      direction: normal
+      resolution: 0.01
+  axis_extents:
+  - 300.0
+  - 300.0
+  work_margins:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  soft_limits: null
+  soft_limits_enabled: false
+  origin: bottom_left
+  panel_orientation: native
+  reverse_x_axis: false
+  reverse_y_axis: false
+  reverse_z_axis: false
+  rotary_enabled_default: false
+  default_rotary_module_uid: null
+  wcs_origin_is_workarea_origin: false
+  source_profile_id: wizmaker-wand-12w
+  device_notes: Wizmaker Wand 12W 455nm diode laser (no motorized Z axis, no air assist).
+  user_notes: ''
+  schema_version: 1
+  usb_vid: 1a86
+  usb_pid: '7523'
+  heads:
+  - type: LaserHead
+    uid: wizmaker-wand-12w-head
+    name: Wand 12W Diode
+    tool_number: 0
+    model_path: null
+    transform:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    head_class: LaserHead
+    max_power: 1000
+    frame_power_percent: 1.0
+    focus_power_percent: 0.0
+    frame_speed: 0
+    frame_repeat_count: 10
+    frame_corner_pause: 3.0
+    spot_size_mm:
+    - 0.04
+    - 0.04
+    cut_color: '#ff00ff'
+    focal_distance: 0.0
+    laser_type: diode
+    wavelength_nm: 455.0
+    max_power_watts: 12.0
+    pwm_frequency: 500
+    max_pwm_frequency: 5000
+    pulse_width: 50
+    min_pulse_width: 5
+    max_pulse_width: 500
+    pointer_offset_enabled: false
+    pointer_offset_x: 0.0
+    pointer_offset_y: 0.0
+  cameras: []
+  rotary_modules: []
+  nogo_zones: []
+  capabilities: null
+  hookmacros: {}
+  macros: {}
+  speeds:
+    max_cut_speed: 10000
+    max_travel_speed: 10000
+    acceleration: 3000
+    jog_speed: 1000
+  bidir_offset_table: []
+  gcode:
+    gcode_precision: 3
+  units:
+    unit_system: metric
+  machine_hours:
+    total_hours: 0.0
+    counters: {}

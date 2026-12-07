@@ -1,0 +1,15 @@
+uid: mirror
+name: Mirror (Back Coating)
+description: Mirror engraved through the opaque reflective backing layer (laser from
+  the back side).
+category: Glass
+appearance:
+  pattern: solid
+  color: '#c8d2d8'
+  texture_size_mm: 300.0
+  roughness: 0.15
+  metallic: 0.7
+  absorption:
+    blue: 0.7
+    ir: 0.3
+    co2: 0.85

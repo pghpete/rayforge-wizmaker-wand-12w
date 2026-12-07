@@ -1,0 +1,15 @@
+uid: delrin_pom
+name: Delrin / POM (Laser-Safe Plastic)
+description: 'Laser-safe acetal (Delrin/POM) polymer. SAFETY: Never laser PVC, vinyl,
+  ABS, polycarbonate, or PTFE/Teflon.'
+category: Plastic
+appearance:
+  pattern: solid
+  color: '#2c2c2e'
+  texture_size_mm: 300.0
+  roughness: 0.4
+  metallic: 0.0
+  absorption:
+    blue: 0.6
+    ir: 0.3
+    co2: 0.85

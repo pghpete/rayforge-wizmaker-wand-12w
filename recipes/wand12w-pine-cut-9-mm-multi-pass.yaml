@@ -1,0 +1,69 @@
+uid: wand12w-pine-cut-9-mm-multi-pass
+name: Wand 12W - Pine - Cut (9 mm, Multi-Pass)
+description: 'Wizmaker Wand 12W Multi-Pass Cut for 9 mm Pine: 400 mm/min @ 100% power,
+  8 passes (fixed-Z), M4 Dynamic power.'
+target_step_types:
+- ContourStep
+- FrameStep
+- ShrinkWrapStep
+target_machine_id: null
+material_uid: pine
+min_thickness_mm: 5.0
+max_thickness_mm: 10.0
+setting_dicts:
+- name: selected_head_uid
+  value: null
+  recipe_apply: false
+- name: power
+  value: 1.0
+  recipe_apply: true
+- name: power_mode
+  value: DYNAMIC
+  recipe_apply: true
+- name: cut_speed
+  value: 400
+  recipe_apply: true
+- name: travel_speed
+  value: 10000
+  recipe_apply: false
+- name: air_assist
+  value: false
+  recipe_apply: true
+- name: tab_power
+  value: 0.0
+  recipe_apply: false
+- name: frequency
+  value: 0
+  recipe_apply: false
+- name: pulse_width
+  value: 0
+  recipe_apply: false
+- name: cut_side
+  value: CENTERLINE
+  recipe_apply: false
+- name: offset_mm
+  value: 0.0
+  recipe_apply: false
+transformer_dicts:
+- name: CropTransformer
+  enabled: false
+  tolerance: 0.03
+  offset: 0.0
+  recipe_apply: false
+- name: Optimize
+  enabled: true
+  allow_flip: true
+  preserve_first: false
+  preserve_order: []
+  merge_scanlines: true
+  merge_max_gap_mm: 0.0
+  merge_tolerance: 0.05
+  best_start_point: false
+  prefer_corners: false
+  reorder_scanlines: false
+  recipe_apply: false
+- name: MultiPassTransformer
+  enabled: true
+  passes: 8
+  z_step_down: 0.0
+  recipe_apply: true
