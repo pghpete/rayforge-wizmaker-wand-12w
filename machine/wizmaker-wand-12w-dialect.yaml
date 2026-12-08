@@ -1,6 +1,6 @@
 label: Wizmaker Wand 12W
 description: Continuous-laser M4 GRBL dialect for Wizmaker Wand 12W (ESP32 GRBL).
-laser_on: M4 S0
+laser_on: M4 S{power:.0f}
 laser_off: M5
 focus_laser_on: G1 F1 M3 S{power:.0f}
 tool_change: T{tool_number}

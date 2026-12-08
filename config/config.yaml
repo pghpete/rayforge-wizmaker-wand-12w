@@ -1,0 +1,51 @@
+machine: wizmaker-wand-12w
+theme: system
+unit_preferences:
+  length: mm
+  speed: mm/min
+  acceleration: mm/s²
+startup_behavior: none
+startup_project_path: null
+last_opened_project: null
+bottom_panel:
+  visible: true
+  areas:
+  - items:
+    - layers
+    - assets
+    - gcode
+    - console
+    active: layers
+    size: 1243
+  - items:
+    - controls
+    - laser
+    active: controls
+    size: 671
+right_panel_visible: true
+right_panel_mode: non_empty_layers
+canvas_view:
+  show_workpieces: true
+  show_workpiece_image: true
+  show_camera: true
+  show_travel_lines: true
+  show_nogo_zones: true
+  show_grid: true
+  show_models: true
+  show_tabs: true
+  show_stock: true
+  perspective_mode: false
+auto_pipeline: true
+check_for_app_updates: true
+check_for_addon_updates: true
+external_addon_services_enabled: true
+watch_source_files: true
+ops_color_mode: laser
+import_dpi: 96.0
+import_layer_source: null
+cache_budget_bytes: 2147483648
+language: null
+default_stock_material_uid: null
+default_stock_thickness_mm: 18.0
+setup_completed: true
+gesture_bindings: {}

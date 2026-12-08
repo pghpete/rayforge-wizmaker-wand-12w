@@ -1,5 +1,5 @@
 machine:
-  name: Wizmaker Wand 12W
+  name: Wand
   driver: GrblSerialDriver
   driver_args:
     port: /dev/ttyUSB0
@@ -9,7 +9,7 @@ machine:
     rx_buffer_size_override: 0
   driver_config:
     rx_buffer_size: 4096
-    firmware_version: AAS11B0081-CO_V1.01
+    firmware_version: 'AAS11B0081-CO_V1.01.Oct 15 2025:'
     arc_tolerance: 0.002
   auto_connect: true
   clear_alarm_on_connect: false
@@ -88,8 +88,9 @@ machine:
   rotary_enabled_default: false
   default_rotary_module_uid: null
   wcs_origin_is_workarea_origin: false
-  source_profile_id: wizmaker-wand-12w
-  device_notes: Wizmaker Wand 12W 455nm diode laser (no motorized Z axis, no air assist).
+  source_profile_id: Wand
+  reviewed_profile_hash: ffa53929107c317e836535c088eff41b2cdd3c5db7e428e2dccd765db24e55ec
+  device_notes: null
   user_notes: ''
   schema_version: 1
   usb_vid: 1a86
@@ -97,7 +98,7 @@ machine:
   heads:
   - type: LaserHead
     uid: wizmaker-wand-12w-head
-    name: Wand 12W Diode
+    name: Wand
     tool_number: 0
     model_path: null
     transform:

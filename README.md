@@ -27,6 +27,8 @@ Complete [Rayforge](https://github.com/barebaric/rayforge) machine profile, cont
 
 ```text
 rayforge-wizmaker-wand-12w/
+├── config/
+│   └── config.yaml                         # Sanitized Rayforge app preferences (theme, units, layout)
 ├── device/
 │   ├── device.yaml                         # Upstream Rayforge device definition (PR #903)
 │   └── dialect.yaml                        # Upstream Rayforge continuous-laser M4 dialect (PR #903)
@@ -43,40 +45,75 @@ rayforge-wizmaker-wand-12w/
 │       ├── paulownia.yaml
 │       ├── peacetree_leaves.yaml
 │       └── pebbles.yaml
-├── recipes/                                # 70 portable Rayforge recipes (Engrave, Vector Line, Cut)
+├── recipes/                                # Portable Rayforge recipes (Engrave, Vector Line, Cut)
 ├── docs/
 │   └── wizmaker_wand_12w_material_parameters.md
-└── install.py                              # One-command cross-platform installer (stdlib only)
+├── backup.py                               # Sync & sanitize local Rayforge settings back to this repo
+└── install.py                              # One-command installer / full new-system deployer (stdlib only)
 ```
 
 ---
 
-## Quick Install
+## Quick Install / Deploy to a New System
 
-Close Rayforge before installing so it loads the new files cleanly on next launch.
+Close Rayforge before deploying so it loads the new files cleanly on next launch.
 
 ```bash
 git clone https://github.com/pghpete/rayforge-wizmaker-wand-12w.git
 cd rayforge-wizmaker-wand-12w
-
-# Preview what will be installed (no files modified)
-python3 install.py --with-machine --dry-run
-
-# Install machine profile, dialect, custom materials, and all 70 recipes
-python3 install.py --with-machine
 ```
 
-If you **already configured** your Wizmaker Wand 12W machine in Rayforge (or are using a Rayforge version that already ships the built-in Wand 12W device profile), omit `--with-machine`:
+Choose the deployment mode that fits your system:
 
 ```bash
+# 1. Brand-new Linux system: install Rayforge (Flatpak) + restore full setup
+#    (app preferences, machine, dialect, custom materials, and all recipes)
+python3 install.py --install-app --full
+
+# 2. Existing Rayforge install: restore full setup (machine + dialect + app config + materials + recipes)
+python3 install.py --full
+
+# 3. Materials & recipes only (keep your existing Rayforge machine & app preferences)
 python3 install.py
+
+# Preview any command without modifying files:
+python3 install.py --full --dry-run
 ```
 
 You can also target a specific Rayforge config folder manually:
 
 ```bash
-python3 install.py --with-machine --config-dir ~/.var/app/org.rayforge.rayforge/config/rayforge
+python3 install.py --full --config-dir ~/.var/app/org.rayforge.rayforge/config/rayforge
 ```
+
+*(When restoring `config.yaml`, `install.py` automatically saves any existing file to `config.yaml.pre-install.bak` first.)*
+
+---
+
+## Backing Up Your Local Rayforge Changes to GitHub
+
+Whenever you tweak recipes, add custom materials, or change machine/app settings inside Rayforge, you can sync them straight back into this repository with `backup.py`:
+
+> **Tip:** In Rayforge, make sure you click **Update** (or **Save** in the Recipe editor) after changing a recipe's settings so Rayforge writes your changes to disk before running `backup.py`.
+
+```bash
+cd rayforge-wizmaker-wand-12w
+
+# Preview what will be synced (no files modified)
+python3 backup.py --dry-run
+
+# Sync local Rayforge settings into the repo (review with `git diff` before pushing)
+python3 backup.py
+
+# Or sync, commit, and push to GitHub in one command:
+python3 backup.py --push -m "Update tuned birch and leather recipes"
+```
+
+### What `backup.py` Syncs & Sanitizes Automatically
+- **App Preferences (`config/config.yaml`):** Backs up UI layout, units, canvas view options, DPI, and defaults while stripping local file paths (`last_opened_project`, `startup_project_path`) and consent timestamps, and pointing `machine` to `wizmaker-wand-12w`.
+- **Machine & Dialect (`machine/`):** Backs up your active machine profile and dialect (speeds, acceleration, spot size, macros, WCS offsets, bidir offsets, etc.) while resetting runtime `machine_hours` to `0.0` and normalizing internal UIDs so they stay portable across machines.
+- **Custom Materials (`materials/`):** Syncs all user material libraries and removes materials you deleted locally.
+- **Recipes (`recipes/`):** Exports every local recipe with readable filenames (`*.yaml`), removes deleted recipes, and clears machine/head UUIDs so every recipe works cleanly on any new system.
 
 ---
 
