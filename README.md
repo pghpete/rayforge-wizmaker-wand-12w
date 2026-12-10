@@ -86,7 +86,23 @@ You can also target a specific Rayforge config folder manually:
 python3 install.py --full --config-dir ~/.var/app/org.rayforge.rayforge/config/rayforge
 ```
 
-*(When restoring `config.yaml`, `install.py` automatically saves any existing file to `config.yaml.pre-install.bak` first.)*
+*(When restoring `config.yaml`, `install.py` automatically saves any existing file to `config.yaml.pre-install.bak` first. `--install-app` uses Flatpak `--user` scope by default so no root/Polkit permissions are needed; pass `--flatpak-scope system` if you prefer a system-wide Flatpak install.)*
+
+### Uninstall / Reset for Fresh Testing
+
+Close Rayforge first, then remove either just the Wizmaker Wand 12W deployment or everything including the Flatpak app:
+
+```bash
+# Uninstall everything deployed by this repo (materials, recipes, machine, dialect, config),
+# keeping the Rayforge app installed (restores config.yaml.pre-install.bak if present):
+python3 install.py --uninstall
+
+# Uninstall everything INCLUDING the Rayforge Flatpak app and ~/.var/app/org.rayforge.rayforge:
+python3 install.py --uninstall-all
+
+# Preview what would be removed without deleting anything:
+python3 install.py --uninstall-all --dry-run
+```
 
 ---
 

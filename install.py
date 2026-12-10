@@ -13,6 +13,12 @@ Examples:
 
   # Brand-new Linux system (installs Rayforge Flatpak + deploys full backup):
   python3 install.py --install-app --full
+
+  # Uninstall Wizmaker Wand 12W settings/materials/recipes (keep Rayforge app):
+  python3 install.py --uninstall
+
+  # Uninstall everything including the Rayforge Flatpak app & its data:
+  python3 install.py --uninstall-all
 """
 
 from __future__ import annotations
@@ -29,7 +35,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent
 FLATPAK_APP_ID = "org.rayforge.rayforge"
-FLATPAK_CONFIG_DIR = Path.home() / ".var/app/org.rayforge.rayforge/config/rayforge"
+FLATPAK_APP_DATA_DIR = Path.home() / ".var/app/org.rayforge.rayforge"
+FLATPAK_CONFIG_DIR = FLATPAK_APP_DATA_DIR / "config/rayforge"
 
 
 def detect_rayforge_config_dir(prefer_flatpak: bool = False) -> Path | None:
@@ -195,6 +202,183 @@ def copy_single_file(src: Path, dst: Path, dry_run: bool, backup_existing: bool 
     shutil.copy2(src, dst)
 
 
+def prune_empty_dir(path: Path, dry_run: bool) -> None:
+    """Remove a directory if it exists and is empty."""
+    if dry_run or not path.is_dir():
+        return
+    try:
+        if not any(path.iterdir()):
+            path.rmdir()
+    except OSError:
+        pass
+
+
+def remove_yaml_files(src: Path, dst: Path, dry_run: bool) -> int:
+    count = 0
+    if not dst.is_dir():
+        return 0
+    for item in sorted(src.glob("*.yaml")):
+        target = dst / item.name
+        if target.is_file():
+            if dry_run:
+                print(f"  [dry-run] remove {target}")
+            else:
+                target.unlink()
+            count += 1
+    prune_empty_dir(dst, dry_run)
+    return count
+
+
+def remove_single_file(dst: Path, dry_run: bool) -> bool:
+    if not dst.is_file():
+        return False
+    if dry_run:
+        print(f"  [dry-run] remove {dst}")
+    else:
+        dst.unlink()
+    return True
+
+
+def uninstall_flatpak_app(dry_run: bool) -> bool:
+    """Uninstall Rayforge Flatpak (user and/or system) and remove its app data directory."""
+    if platform.system() != "Linux":
+        print(
+            "--uninstall-app / --uninstall-all currently supports Linux Flatpak only. "
+            "Uninstall the native Rayforge app manually on macOS/Windows.",
+            file=sys.stderr,
+        )
+        return False
+
+    if shutil.which("flatpak"):
+        found_any = False
+        for scope in ("user", "system"):
+            scope_flag = f"--{scope}"
+            chk = subprocess.run(
+                ["flatpak", "info", scope_flag, FLATPAK_APP_ID],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            if chk.returncode != 0:
+                continue
+            found_any = True
+            cmd = [
+                "flatpak",
+                "uninstall",
+                scope_flag,
+                "-y",
+                "--delete-data",
+                FLATPAK_APP_ID,
+            ]
+            if dry_run:
+                print(f"  [dry-run] {' '.join(cmd)}")
+            else:
+                try:
+                    print(f"Uninstalling {FLATPAK_APP_ID} Flatpak ({scope})...")
+                    subprocess.run(cmd, check=True)
+                except subprocess.CalledProcessError as exc:
+                    print(
+                        f"\nFlatpak uninstall failed (exit code {exc.returncode}): {' '.join(exc.cmd)}",
+                        file=sys.stderr,
+                    )
+                    if scope == "system":
+                        print(
+                            "System-wide Flatpak uninstalls require Polkit/root privileges.\n"
+                            "Run manually:\n"
+                            f"  sudo flatpak uninstall -y --delete-data {FLATPAK_APP_ID}",
+                            file=sys.stderr,
+                        )
+                    return False
+        if not found_any:
+            print(f"Rayforge Flatpak ({FLATPAK_APP_ID}) is not installed.")
+    else:
+        print("Flatpak is not installed on this system; skipping Flatpak app removal.")
+
+    if FLATPAK_APP_DATA_DIR.exists():
+        if dry_run:
+            print(f"  [dry-run] remove directory {FLATPAK_APP_DATA_DIR}")
+        else:
+            shutil.rmtree(FLATPAK_APP_DATA_DIR)
+            print(f"Removed Flatpak app data directory: {FLATPAK_APP_DATA_DIR}")
+
+    return True
+
+
+def run_uninstall(config_dir: Path | None, include_app: bool, dry_run: bool) -> int:
+    """Remove deployed Wizmaker Wand 12W files, and optionally the Rayforge Flatpak app."""
+    if config_dir is not None and config_dir.is_dir():
+        print(f"Target Rayforge config directory: {config_dir}")
+
+        # 1. Custom material libraries installed from materials/*/
+        mat_root = REPO_ROOT / "materials"
+        total_mat_removed = 0
+        if mat_root.is_dir():
+            for lib_dir in sorted(p for p in mat_root.iterdir() if p.is_dir()):
+                dst_lib = config_dir / "materials" / lib_dir.name
+                total_mat_removed += remove_yaml_files(lib_dir, dst_lib, dry_run)
+        prune_empty_dir(config_dir / "materials", dry_run)
+        print(f"Materials: {total_mat_removed} file(s) removed")
+
+        # 2. Recipes installed from recipes/*.yaml
+        rec_src = REPO_ROOT / "recipes"
+        rec_dst = config_dir / "recipes"
+        n_rec_removed = remove_yaml_files(rec_src, rec_dst, dry_run)
+        print(f"Recipes:   {n_rec_removed} file(s) removed")
+
+        # 3. Machine & dialect
+        dialect_dst = config_dir / "dialects" / "wizmaker-wand-12w-dialect.yaml"
+        machine_dst = config_dir / "machines" / "wizmaker-wand-12w.yaml"
+        if remove_single_file(dialect_dst, dry_run):
+            print(f"Dialect:   removed {dialect_dst}")
+        else:
+            print("Dialect:   not present")
+        prune_empty_dir(dialect_dst.parent, dry_run)
+
+        if remove_single_file(machine_dst, dry_run):
+            print(f"Machine:   removed {machine_dst}")
+        else:
+            print("Machine:   not present")
+        prune_empty_dir(machine_dst.parent, dry_run)
+
+        # 4. App preferences (config.yaml): restore pre-install backup unless wiping app data
+        cfg_dst = config_dir / "config.yaml"
+        cfg_bak = Path(f"{cfg_dst}.pre-install.bak")
+        wiping_this_dir = include_app and (
+            config_dir == FLATPAK_CONFIG_DIR
+            or FLATPAK_APP_DATA_DIR in config_dir.parents
+        )
+        if cfg_bak.is_file() and not wiping_this_dir:
+            if dry_run:
+                print(f"  [dry-run] restore {cfg_bak} -> {cfg_dst}")
+            else:
+                shutil.move(str(cfg_bak), str(cfg_dst))
+            print(f"Config:    restored original config from {cfg_bak.name}")
+        else:
+            removed_cfg = remove_single_file(cfg_dst, dry_run)
+            removed_bak = remove_single_file(cfg_bak, dry_run) if wiping_this_dir else False
+            if removed_cfg or removed_bak:
+                print(f"Config:    removed {cfg_dst}")
+            else:
+                print("Config:    not present")
+
+        prune_empty_dir(config_dir, dry_run)
+    else:
+        print("No existing Rayforge config directory found; skipping config/recipe removal.")
+
+    if include_app:
+        if not uninstall_flatpak_app(dry_run):
+            return 1
+
+    if dry_run:
+        print("\nDry run complete (no files or apps modified).")
+    elif include_app:
+        print("\nFull uninstall complete (settings and Rayforge Flatpak removed).")
+    else:
+        print(
+            "\nUninstall complete (Wizmaker Wand 12W settings removed; Rayforge app kept)."
+        )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
@@ -235,11 +419,37 @@ def main() -> int:
         help="Flatpak installation scope for --install-app (default: user, no root/Polkit needed).",
     )
     parser.add_argument(
+        "--uninstall",
+        action="store_true",
+        help=(
+            "Remove deployed Wizmaker Wand 12W materials, recipes, machine, dialect, and "
+            "app config (restoring config.yaml.pre-install.bak if present), keeping Rayforge installed."
+        ),
+    )
+    parser.add_argument(
+        "--uninstall-app",
+        action="store_true",
+        help="On Linux, also uninstall the Rayforge Flatpak and delete its ~/.var/app data directory.",
+    )
+    parser.add_argument(
+        "--uninstall-all",
+        action="store_true",
+        help="Full uninstall: shorthand for --uninstall --uninstall-app (removes everything including the Rayforge app).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Preview what would be done without modifying any files.",
     )
     args = parser.parse_args()
+
+    is_uninstall = args.uninstall or args.uninstall_app or args.uninstall_all
+    has_install_flags = args.install_app or args.full or args.with_machine or args.with_config
+    if is_uninstall and has_install_flags:
+        parser.error(
+            "Cannot combine install flags (--install-app, --full, --with-machine, --with-config) "
+            "with uninstall flags (--uninstall, --uninstall-app, --uninstall-all)."
+        )
 
     if (
         hasattr(os, "geteuid")
@@ -254,6 +464,11 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+
+    if is_uninstall:
+        include_app = args.uninstall_app or args.uninstall_all
+        config_dir = args.config_dir or detect_rayforge_config_dir()
+        return run_uninstall(config_dir, include_app=include_app, dry_run=args.dry_run)
 
     if args.full:
         args.with_machine = True
