@@ -69,7 +69,7 @@ def detect_rayforge_config_dir(prefer_flatpak: bool = False) -> Path | None:
     return None
 
 
-def install_flatpak_app(dry_run: bool) -> bool:
+def install_flatpak_app(dry_run: bool, scope: str = "user") -> bool:
     """Install Rayforge via Flatpak on Linux if not already present."""
     if platform.system() != "Linux":
         print(
@@ -87,6 +87,24 @@ def install_flatpak_app(dry_run: bool) -> bool:
         )
         return False
 
+    scope_flag = f"--{scope}"
+    remote_cmd = [
+        "flatpak",
+        "remote-add",
+        scope_flag,
+        "--if-not-exists",
+        "flathub",
+        "https://dl.flathub.org/repo/flathub.flatpakrepo",
+    ]
+    install_cmd = [
+        "flatpak",
+        "install",
+        scope_flag,
+        "-y",
+        "flathub",
+        FLATPAK_APP_ID,
+    ]
+
     already = subprocess.run(
         ["flatpak", "info", FLATPAK_APP_ID],
         stdout=subprocess.DEVNULL,
@@ -95,25 +113,28 @@ def install_flatpak_app(dry_run: bool) -> bool:
     if already.returncode == 0:
         print(f"Rayforge Flatpak ({FLATPAK_APP_ID}) is already installed.")
     elif dry_run:
-        print(f"  [dry-run] flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo")
-        print(f"  [dry-run] flatpak install -y flathub {FLATPAK_APP_ID}")
+        print(f"  [dry-run] {' '.join(remote_cmd)}")
+        print(f"  [dry-run] {' '.join(install_cmd)}")
     else:
-        print("Ensuring Flathub remote is configured...")
-        subprocess.run(
-            [
-                "flatpak",
-                "remote-add",
-                "--if-not-exists",
-                "flathub",
-                "https://dl.flathub.org/repo/flathub.flatpakrepo",
-            ],
-            check=True,
-        )
-        print(f"Installing {FLATPAK_APP_ID} from Flathub...")
-        subprocess.run(
-            ["flatpak", "install", "-y", "flathub", FLATPAK_APP_ID],
-            check=True,
-        )
+        try:
+            print(f"Ensuring Flathub remote is configured ({scope})...")
+            subprocess.run(remote_cmd, check=True)
+            print(f"Installing {FLATPAK_APP_ID} from Flathub ({scope})...")
+            subprocess.run(install_cmd, check=True)
+        except subprocess.CalledProcessError as exc:
+            print(
+                f"\nFlatpak command failed (exit code {exc.returncode}): {' '.join(exc.cmd)}",
+                file=sys.stderr,
+            )
+            if scope == "system":
+                print(
+                    "System-wide Flatpak installs require Polkit/root privileges (often denied over SSH).\n"
+                    "Re-run with `--flatpak-scope user` (default, no root required), or run:\n"
+                    f"  sudo flatpak install -y flathub {FLATPAK_APP_ID}\n"
+                    "  python3 install.py --full",
+                    file=sys.stderr,
+                )
+            return False
 
     check_linux_serial_groups()
     return True
@@ -208,18 +229,38 @@ def main() -> int:
         help="On Linux, install the Rayforge Flatpak (org.rayforge.rayforge) before deploying settings.",
     )
     parser.add_argument(
+        "--flatpak-scope",
+        choices=("user", "system"),
+        default="user",
+        help="Flatpak installation scope for --install-app (default: user, no root/Polkit needed).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Preview what would be done without modifying any files.",
     )
     args = parser.parse_args()
 
+    if (
+        hasattr(os, "geteuid")
+        and os.geteuid() == 0
+        and os.environ.get("SUDO_USER")
+        and args.config_dir is None
+    ):
+        print(
+            "Do not run install.py with sudo — Rayforge configs and user Flatpaks belong "
+            "in your user account, not /root.\n"
+            "Re-run without sudo (or pass --config-dir explicitly if you intend to target another path).",
+            file=sys.stderr,
+        )
+        return 1
+
     if args.full:
         args.with_machine = True
         args.with_config = True
 
     if args.install_app:
-        if not install_flatpak_app(args.dry_run):
+        if not install_flatpak_app(args.dry_run, scope=args.flatpak_scope):
             return 1
 
     config_dir = args.config_dir or detect_rayforge_config_dir(
